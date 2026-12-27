@@ -1,0 +1,5 @@
+telegram.txt
+server.txt
+config
+*.pem
+oracle_key*
