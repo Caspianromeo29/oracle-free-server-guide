@@ -15,12 +15,14 @@ To open PowerShell: press the Windows key, type `powershell`, press Enter. Every
 ## Step 1: Install Python
 
 1. Download Python for Windows from [python.org/downloads](https://www.python.org/downloads/).
-2. Run it. If you see **Add python.exe to PATH**, tick it. Then click Install.
+2. Open the downloaded file and click Install. If you see **Add python.exe to PATH**, tick it.
 3. Close PowerShell, open it again, and run:
 
 ```
 py -m pip install oci
 ```
+
+The first time, it may download Python and ask a question. Type `y` and press Enter.
 
 You do not need to create any network, subnet or rules. The script does that.
 
@@ -35,7 +37,7 @@ You do not need to create any network, subnet or rules. The script does that.
 7. Click **Add**.
 8. Copy the text box that starts with `[DEFAULT]`.
 
-Run this, paste into Notepad, save and close:
+Run this. If Notepad asks to create a new file, click **Yes**. Paste, save and close:
 
 ```
 mkdir $HOME\.oci -Force; notepad $HOME\.oci\config
@@ -45,6 +47,12 @@ Then move the downloaded key:
 
 ```
 Move-Item $HOME\Downloads\*.pem $HOME\.oci\
+```
+
+Check that it moved. You should see a file ending in `.pem`:
+
+```
+dir $HOME\.oci
 ```
 
 > Never share the key file or that text with anyone. They give full control of your account.
@@ -65,6 +73,7 @@ cd C:\oracle; py grabber.py
 
 ## Leave it running all night
 
+- Do not click inside the PowerShell window. If its title says **Select**, press Esc.
 - Keep the charger plugged in.
 - Do not close the PowerShell window or the laptop lid.
 - Do not click Sleep or Shut down. The screen may turn off.
@@ -92,6 +101,8 @@ notepad C:\oracle\telegram.txt
 
 7. Restart the grabber.
 
+If the page in item 4 shows `"result":[]`, send `hi` to your bot again and refresh.
+
 ## When you get the server
 
 The window shows the IP address and login command. They are also saved in `C:\oracle\server.txt`. Run the login command in PowerShell and type `yes` if asked. Keep the file `oracle_key` in your `.ssh` folder safe.
@@ -102,10 +113,10 @@ The window shows the IP address and login command. They are also saved in `C:\or
 
 | You see | What to do |
 | --- | --- |
-| `py` is not recognized | Install Python again and tick the PATH box |
+| `py` is not recognized | Close PowerShell and open it again. If it still fails, install Python again |
 | `No module named oci` | Run `py -m pip install oci` |
 | Config file not found | Do Step 2 again |
 | Private key not found | Check the `.pem` file is in the `.oci` folder |
-| Stopped: 401 | Delete the API key on Oracle and do Step 2 again |
+| Stopped: 401 | A new key can take a few minutes. Wait 5 minutes and start again. Check the PC clock is correct. If it still fails, do Step 2 again |
 | Stopped: LimitExceeded | You already have a server or used the free limit |
 | Too many requests | Nothing. It waits and tries again |

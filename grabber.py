@@ -89,6 +89,22 @@ def public_ip(compute, net, tenancy, instance):
     return net.get_vnic(attachment.vnic_id).data.public_ip
 
 
+def with_retry(step):
+    while True:
+        try:
+            return step()
+        except oci.exceptions.ServiceError as error:
+            if error.status != 429 and error.status < 500:
+                message = f"Stopped: {error.status} {error.code} - {error.message}"
+                log(message)
+                notify(message)
+                raise SystemExit(1)
+            log("Oracle is busy, trying again in 2 minutes")
+        except oci.exceptions.RequestException as error:
+            log(f"Connection problem, trying again in 2 minutes ({error})")
+        time.sleep(WAIT_SECONDS)
+
+
 def main():
     if os.name == "nt":
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
@@ -98,9 +114,9 @@ def main():
     net = oci.core.VirtualNetworkClient(config)
     identity = oci.identity.IdentityClient(config)
     key = ssh_public_key()
-    subnet_id = make_network(net, tenancy)
-    domains = [d.name for d in identity.list_availability_domains(tenancy).data]
-    images = compute.list_images(tenancy, operating_system="Canonical Ubuntu", operating_system_version="24.04", shape="VM.Standard.A1.Flex", sort_by="TIMECREATED", sort_order="DESC").data
+    subnet_id = with_retry(lambda: make_network(net, tenancy))
+    domains = with_retry(lambda: [d.name for d in identity.list_availability_domains(tenancy).data])
+    images = with_retry(lambda: compute.list_images(tenancy, operating_system="Canonical Ubuntu", operating_system_version="24.04", shape="VM.Standard.A1.Flex", sort_by="TIMECREATED", sort_order="DESC").data)
     if not images:
         raise SystemExit("Ubuntu image not found")
     models = oci.core.models
